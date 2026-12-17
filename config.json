@@ -1,0 +1,6 @@
+{
+  "update_url": "https://github.com/dev-thiagocosta/lembra-ai/releases/latest/download/manifest.json",
+  "openai_api_key": "",
+  "openai_model": "gpt-4o-mini",
+  "usar_ia": true
+}
