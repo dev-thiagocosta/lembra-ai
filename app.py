@@ -15,19 +15,19 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QSize, QByteArray, Signal, QObject
+from PySide6.QtCore import Qt, QTimer, QSize, QByteArray, Signal, QObject, QDateTime
 from PySide6.QtGui import QGuiApplication, QIcon, QPixmap, QPainter, QColor, QAction
 from PySide6.QtWidgets import (
     QApplication, QWidget, QFrame, QLabel, QPushButton, QLineEdit,
     QHBoxLayout, QVBoxLayout, QScrollArea, QDialog, QComboBox, QCheckBox,
-    QProgressBar, QSystemTrayIcon, QMenu,
+    QProgressBar, QSystemTrayIcon, QMenu, QDateTimeEdit,
 )
 
 import core
 
 BASE = Path(__file__).resolve().parent
 RAIZ = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else BASE
-VERSAO = "1.1.0"
+VERSAO = "1.2.0"
 AZUL = "#0ea5e9"
 AZUL_ESCURO = "#0284c7"
 
@@ -323,6 +323,48 @@ class App(QWidget):
         entrada.addWidget(btn_add)
         layout.addLayout(entrada)
 
+        detalhes = QHBoxLayout()
+        detalhes.setSpacing(8)
+        self.chk_data = QCheckBox("Data e horário")
+        self.chk_data.setChecked(False)
+        self.campo_data = QDateTimeEdit(QDateTime.currentDateTime().addSecs(3600))
+        self.campo_data.setCalendarPopup(True)
+        self.campo_data.setDisplayFormat("dd/MM/yyyy HH:mm")
+        self.campo_data.setEnabled(False)
+        self.chk_data.toggled.connect(self.campo_data.setEnabled)
+        detalhes.addWidget(self.chk_data)
+        detalhes.addWidget(self.campo_data, 1)
+        self.campo_prioridade = QComboBox()
+        self.campo_prioridade.addItems(["Normal", "Alta", "Baixa"])
+        self.campo_prioridade.setToolTip("Prioridade")
+        detalhes.addWidget(self.campo_prioridade)
+        self.campo_categoria = QLineEdit()
+        self.campo_categoria.setPlaceholderText("Categoria")
+        self.campo_categoria.setFixedWidth(120)
+        detalhes.addWidget(self.campo_categoria)
+        self.campo_repetir = QComboBox()
+        self.campo_repetir.addItems(["Não repete", "Todo dia", "Toda semana", "Todo mês"])
+        self.campo_repetir.setToolTip("Repetição")
+        detalhes.addWidget(self.campo_repetir)
+        layout.addLayout(detalhes)
+
+        rapidos = QHBoxLayout()
+        rapidos.setSpacing(6)
+        for rotulo, dias, hora in [("Hoje 18h", 0, 18), ("Amanhã 9h", 1, 9),
+                                   ("Amanhã 18h", 1, 18), ("Próx. semana", 7, 9)]:
+            chip = QPushButton(rotulo)
+            chip.setObjectName("chip")
+            chip.setCursor(Qt.PointingHandCursor)
+            chip.clicked.connect(lambda _c=False, d=dias, h=hora: self._data_rapida(d, h))
+            rapidos.addWidget(chip)
+        rapidos.addStretch(1)
+        self.campo_busca = QLineEdit()
+        self.campo_busca.setPlaceholderText("Buscar tarefa…")
+        self.campo_busca.setFixedWidth(190)
+        self.campo_busca.textChanged.connect(lambda _t: self._atualizar_lista())
+        rapidos.addWidget(self.campo_busca)
+        layout.addLayout(rapidos)
+
         chips = QHBoxLayout()
         chips.setSpacing(6)
         self.chips = {}
@@ -415,7 +457,30 @@ class App(QWidget):
                 self.ponte.tarefa_ia.emit(core.interpretar(texto))
         threading.Thread(target=trabalho, daemon=True).start()
 
+    def _data_rapida(self, dias, hora):
+        alvo = datetime.now() + timedelta(days=dias)
+        alvo = alvo.replace(hour=hora, minute=0, second=0, microsecond=0)
+        self.chk_data.setChecked(True)
+        self.campo_data.setDateTime(QDateTime(alvo))
+
+    def _aplicar_detalhes(self, tarefa):
+        if self.chk_data.isChecked():
+            tarefa["vencimento"] = self.campo_data.dateTime().toPython() \
+                .isoformat(timespec="minutes")
+            tarefa["lembrete_enviado"] = ""
+        prioridade = self.campo_prioridade.currentText().lower()
+        if prioridade != "normal":
+            tarefa["prioridade"] = prioridade
+        if self.campo_categoria.text().strip():
+            tarefa["categoria"] = self.campo_categoria.text().strip().title()
+        repetir = {"Todo dia": "diaria", "Toda semana": "semanal",
+                   "Todo mês": "mensal"}.get(self.campo_repetir.currentText(), "")
+        if repetir:
+            tarefa["repeticao"] = repetir
+        return tarefa
+
     def _adicionar_tarefa(self, tarefa):
+        tarefa = self._aplicar_detalhes(tarefa)
         self.btn_ia.setEnabled(True)
         self.dados["tarefas"].append(tarefa)
         core.salvar_dados(self.dados)
@@ -425,6 +490,21 @@ class App(QWidget):
 
     def _concluir(self, tarefa):
         tarefa["feita"] = True
+        if tarefa.get("repeticao") and tarefa.get("vencimento"):
+            base = datetime.fromisoformat(tarefa["vencimento"])
+            if tarefa["repeticao"] == "diaria":
+                proxima = base + timedelta(days=1)
+            elif tarefa["repeticao"] == "semanal":
+                proxima = base + timedelta(days=7)
+            else:
+                mes = base.month % 12 + 1
+                ano = base.year + (base.month // 12)
+                proxima = base.replace(year=ano, month=mes)
+            nova = dict(tarefa)
+            nova.update({"id": core.uuid.uuid4().hex[:12], "feita": False,
+                         "vencimento": proxima.isoformat(timespec="minutes"),
+                         "lembrete_enviado": ""})
+            self.dados["tarefas"].append(nova)
         hoje = datetime.now().date().isoformat()
         if self.dados.get("ultimo_dia") != hoje:
             ontem = (datetime.now().date() - timedelta(days=1)).isoformat()
@@ -464,6 +544,10 @@ class App(QWidget):
                        datetime.fromisoformat(t["vencimento"]).date() > hoje]
         else:
             tarefas = [t for t in tarefas if not t.get("feita")]
+        busca = self.campo_busca.text().strip().lower() if hasattr(self, "campo_busca") else ""
+        if busca:
+            tarefas = [t for t in tarefas if busca in t["titulo"].lower()
+                       or busca in (t.get("categoria") or "").lower()]
         return sorted(tarefas, key=lambda t: (t.get("vencimento") or "9999",
                                               t.get("criada_em", "")))
 
@@ -529,17 +613,37 @@ class App(QWidget):
             meta_partes.append(tarefa["categoria"])
         if tarefa.get("prioridade") == "alta":
             meta_partes.append("Prioridade alta")
+        if tarefa.get("repeticao"):
+            meta_partes.append({"diaria": "Todo dia", "semanal": "Toda semana",
+                                "mensal": "Todo mês"}[tarefa["repeticao"]])
         meta = QLabel(" · ".join(meta_partes))
         meta.setObjectName("meta")
         meta.setStyleSheet("color:#ff4b4b;" if atrasada else "")
         textos.addWidget(meta)
-        for passo in tarefa.get("subtarefas", []):
-            sub = QLabel(f"· {passo}")
-            sub.setObjectName("meta")
-            sub.setWordWrap(True)
+        for indice_passo, passo in enumerate(tarefa.get("subtarefas", [])):
+            feito = passo.startswith("[x] ")
+            sub = QPushButton(("✓ " if feito else "○ ") + passo.replace("[x] ", ""))
+            sub.setObjectName("icone")
+            sub.setCursor(Qt.PointingHandCursor)
+            sub.setStyleSheet("text-align:left; color:#64748b; font-size:12px;")
+            sub.clicked.connect(
+                lambda _c=False, t=tarefa, i=indice_passo: self._alternar_passo(t, i))
             textos.addWidget(sub)
         layout.addLayout(textos, 1)
         if not tarefa.get("feita"):
+            btn_editar = QPushButton()
+            btn_editar.setObjectName("icone")
+            btn_editar.setIcon(icone("settings", "#94a3b8"))
+            btn_editar.setToolTip("Editar data, horário e detalhes")
+            btn_editar.setCursor(Qt.PointingHandCursor)
+            btn_editar.clicked.connect(lambda _c=False, t=tarefa: self.editar_tarefa(t))
+            layout.addWidget(btn_editar)
+            if atrasada:
+                btn_remarcar = QPushButton("Amanhã")
+                btn_remarcar.setObjectName("chip")
+                btn_remarcar.setCursor(Qt.PointingHandCursor)
+                btn_remarcar.clicked.connect(lambda _c=False, t=tarefa: self._remarcar_amanha(t))
+                layout.addWidget(btn_remarcar)
             btn_adiar = QPushButton()
             btn_adiar.setObjectName("icone")
             btn_adiar.setIcon(icone("snooze", "#64748b"))
@@ -555,6 +659,89 @@ class App(QWidget):
         btn_excluir.clicked.connect(lambda _c=False, t=tarefa: self._excluir(t))
         layout.addWidget(btn_excluir)
         return cartao
+
+    def _alternar_passo(self, tarefa, indice):
+        passo = tarefa["subtarefas"][indice]
+        tarefa["subtarefas"][indice] = passo[4:] if passo.startswith("[x] ") else "[x] " + passo
+        core.salvar_dados(self.dados)
+        self._atualizar_lista()
+
+    def _remarcar_amanha(self, tarefa):
+        alvo = datetime.now() + timedelta(days=1)
+        tarefa["vencimento"] = alvo.replace(hour=9, minute=0).isoformat(timespec="minutes")
+        tarefa["lembrete_enviado"] = ""
+        core.salvar_dados(self.dados)
+        self.status.setText(f"Remarcada para amanhã 9h: {tarefa['titulo']}")
+        self._atualizar_lista()
+
+    def editar_tarefa(self, tarefa):
+        dlg = QDialog(self, Qt.Dialog | Qt.WindowStaysOnTopHint)
+        dlg.setWindowTitle("Editar tarefa — LembraAí")
+        dlg.resize(520, 460)
+        dlg.setStyleSheet(ESTILO + "QDialog{background:#f8fafc;}")
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(22, 18, 22, 18)
+        lay.setSpacing(10)
+        titulo = QLabel("Editar tarefa")
+        titulo.setObjectName("titulo")
+        lay.addWidget(titulo)
+        campo_titulo = QLineEdit(tarefa["titulo"])
+        lay.addWidget(campo_titulo)
+        chk = QCheckBox("Data e horário")
+        chk.setChecked(bool(tarefa.get("vencimento")))
+        lay.addWidget(chk)
+        campo_data = QDateTimeEdit()
+        campo_data.setCalendarPopup(True)
+        campo_data.setDisplayFormat("dd/MM/yyyy HH:mm")
+        if tarefa.get("vencimento"):
+            campo_data.setDateTime(QDateTime(datetime.fromisoformat(tarefa["vencimento"])))
+        else:
+            campo_data.setDateTime(QDateTime.currentDateTime().addSecs(3600))
+        campo_data.setEnabled(chk.isChecked())
+        chk.toggled.connect(campo_data.setEnabled)
+        lay.addWidget(campo_data)
+        campo_prioridade = QComboBox()
+        campo_prioridade.addItems(["Normal", "Alta", "Baixa"])
+        campo_prioridade.setCurrentText(tarefa.get("prioridade", "normal").title())
+        lay.addWidget(campo_prioridade)
+        campo_categoria = QLineEdit(tarefa.get("categoria", ""))
+        campo_categoria.setPlaceholderText("Categoria")
+        lay.addWidget(campo_categoria)
+        campo_repetir = QComboBox()
+        campo_repetir.addItems(["Não repete", "Todo dia", "Toda semana", "Todo mês"])
+        campo_repetir.setCurrentText({"diaria": "Todo dia", "semanal": "Toda semana",
+                                      "mensal": "Todo mês"}.get(tarefa.get("repeticao", ""),
+                                                                "Não repete"))
+        lay.addWidget(campo_repetir)
+        botoes = QHBoxLayout()
+        btn_salvar = QPushButton("Salvar")
+        btn_salvar.setObjectName("primario")
+        btn_cancelar = QPushButton("Cancelar")
+        btn_cancelar.clicked.connect(dlg.close)
+
+        def salvar():
+            tarefa["titulo"] = campo_titulo.text().strip() or tarefa["titulo"]
+            tarefa["vencimento"] = campo_data.dateTime().toPython() \
+                .isoformat(timespec="minutes") if chk.isChecked() else ""
+            tarefa["lembrete_enviado"] = ""
+            tarefa["prioridade"] = campo_prioridade.currentText().lower()
+            tarefa["categoria"] = campo_categoria.text().strip().title()
+            tarefa["repeticao"] = {"Todo dia": "diaria", "Toda semana": "semanal",
+                                   "Todo mês": "mensal"}.get(campo_repetir.currentText(), "")
+            core.salvar_dados(self.dados)
+            self.status.setText(f"Atualizada: {tarefa['titulo']} · "
+                                f"{core.quando_texto(tarefa['vencimento'])}")
+            self._atualizar_lista()
+            dlg.close()
+        btn_salvar.clicked.connect(salvar)
+        botoes.addWidget(btn_salvar)
+        botoes.addWidget(btn_cancelar)
+        botoes.addStretch(1)
+        lay.addLayout(botoes)
+        self.dialogo_editar = dlg
+        dlg.show()
+        dlg.raise_()
+        dlg.activateWindow()
 
     # ---------- lembretes ----------
     def _tocar_som(self):
