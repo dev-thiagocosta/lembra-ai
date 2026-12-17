@@ -19,6 +19,9 @@ PADRAO = {
     "openai_model": "gpt-4o-mini",
     "usar_ia": True,
     "nome": "",
+    "lembrete_antes_min": 0,
+    "lembrete_som": True,
+    "lembrete_repetir_min": 5,
 }
 
 

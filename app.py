@@ -27,73 +27,72 @@ import core
 
 BASE = Path(__file__).resolve().parent
 RAIZ = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else BASE
-VERSAO = "1.0.0"
-AZUL = "#1cb0f6"
-AZUL_ESCURO = "#1899d6"
+VERSAO = "1.1.0"
+AZUL = "#0ea5e9"
+AZUL_ESCURO = "#0284c7"
 
 ESTILO = """
 QFrame#container {
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-        stop:0 rgba(240,249,255,248), stop:1 rgba(255,255,255,248));
-    border: 1px solid rgba(28,176,246,70);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 24px;
 }
-QLabel { color: #1f2a37; font-family: "Segoe UI"; background: transparent; }
-QLabel#titulo { font-size: 20px; font-weight: 800; color: #0f3b57; }
-QLabel#status { color: #6b7a8d; font-size: 12px; }
-QLabel#secao { color: #1899d6; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+QLabel { color: #0f172a; font-family: "Segoe UI"; background: transparent; }
+QLabel#titulo { font-size: 20px; font-weight: 800; color: #0c4a6e; }
+QLabel#status { color: #64748b; font-size: 12px; }
+QLabel#secao { color: #0284c7; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
 QLabel#tarefa { font-size: 14px; font-weight: 600; }
-QLabel#meta { color: #6b7a8d; font-size: 11px; }
+QLabel#meta { color: #64748b; font-size: 11px; }
 QLabel#xp { color: #ff9600; font-size: 13px; font-weight: 800; }
 QLabel#streak { color: #ff4b4b; font-size: 13px; font-weight: 800; }
 QPushButton {
-    color: #1899d6; background: #ffffff;
-    border: 2px solid #e5eef5; border-bottom: 4px solid #d7e6f0;
+    color: #0284c7; background: #ffffff;
+    border: 2px solid #e2e8f0; border-bottom: 4px solid #cbd5e1;
     border-radius: 14px; padding: 8px 14px;
     font-family: "Segoe UI"; font-size: 13px; font-weight: 700;
 }
-QPushButton:hover { background: #f0f9ff; }
-QPushButton:pressed { border-bottom: 2px solid #d7e6f0; }
+QPushButton:hover { background: #eff6ff; }
+QPushButton:pressed { border-bottom: 2px solid #cbd5e1; }
 QPushButton:disabled { color: #a8b8c6; }
 QPushButton#primario {
-    background: #1cb0f6; color: #ffffff;
-    border: 2px solid #1cb0f6; border-bottom: 4px solid #1899d6;
+    background: #0ea5e9; color: #ffffff;
+    border: 2px solid #0ea5e9; border-bottom: 4px solid #0284c7;
 }
-QPushButton#primario:hover { background: #25b8ff; }
+QPushButton#primario:hover { background: #38bdf8; }
 QPushButton#icone { background: transparent; border: none; padding: 6px; }
-QPushButton#icone:hover { background: rgba(28,176,246,28); border-radius: 10px; }
+QPushButton#icone:hover { background: rgba(14,165,233,18); border-radius: 10px; }
 QPushButton#chip { padding: 5px 12px; border-radius: 999px; font-size: 12px; }
 QPushButton#chipAtivo {
     padding: 5px 12px; border-radius: 999px; font-size: 12px;
-    background: #1cb0f6; color: #ffffff; border: 2px solid #1cb0f6;
+    background: #0ea5e9; color: #ffffff; border: 2px solid #0ea5e9;
 }
 QLineEdit {
-    color: #1f2a37; background: #ffffff;
-    border: 2px solid #e5eef5; border-radius: 14px;
+    color: #0f172a; background: #ffffff;
+    border: 2px solid #e2e8f0; border-radius: 14px;
     padding: 10px 14px; font-family: "Segoe UI"; font-size: 14px;
-    selection-background-color: #1cb0f6;
+    selection-background-color: #0ea5e9;
 }
-QLineEdit:focus { border: 2px solid #1cb0f6; }
+QLineEdit:focus { border: 2px solid #0ea5e9; }
 QComboBox {
-    color: #1f2a37; background: #ffffff;
-    border: 2px solid #e5eef5; border-radius: 12px;
+    color: #0f172a; background: #ffffff;
+    border: 2px solid #e2e8f0; border-radius: 12px;
     padding: 8px 12px; font-family: "Segoe UI"; font-size: 13px;
 }
 QComboBox QAbstractItemView {
-    color: #1f2a37; background: #ffffff; border: 1px solid #d7e6f0;
-    selection-background-color: rgba(28,176,246,40);
+    color: #0f172a; background: #ffffff; border: 1px solid #cbd5e1;
+    selection-background-color: rgba(14,165,233,28);
 }
-QCheckBox { color: #1f2a37; font-family: "Segoe UI"; font-size: 13px; background: transparent; }
+QCheckBox { color: #0f172a; font-family: "Segoe UI"; font-size: 13px; background: transparent; }
 QFrame#cartao {
-    background: #ffffff; border: 2px solid #e5eef5;
-    border-bottom: 4px solid #e5eef5; border-radius: 16px;
+    background: #ffffff; border: 2px solid #e2e8f0;
+    border-bottom: 4px solid #e2e8f0; border-radius: 16px;
 }
 QFrame#cartaoAtrasado {
     background: #fff5f5; border: 2px solid #ffd7d7;
     border-bottom: 4px solid #ffd7d7; border-radius: 16px;
 }
 QProgressBar {
-    background: #e5eef5; border: none; border-radius: 6px;
+    background: #e2e8f0; border: none; border-radius: 6px;
     height: 12px; color: transparent;
 }
 QProgressBar::chunk {
@@ -102,12 +101,12 @@ QProgressBar::chunk {
 }
 QScrollArea { background: transparent; border: none; }
 QScrollBar:vertical { background: transparent; width: 8px; }
-QScrollBar::handle:vertical { background: #c9deee; border-radius: 4px; }
+QScrollBar::handle:vertical { background: #bae6fd; border-radius: 4px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 """
 
 
-def icone(nome, cor="#1899d6", tamanho=18):
+def icone(nome, cor="#0284c7", tamanho=18):
     tracos = {
         "check": '<path d="m5 13 4 4L19 7"/>',
         "plus": '<path d="M12 5v14M5 12h14"/>',
@@ -144,16 +143,16 @@ def icone(nome, cor="#1899d6", tamanho=18):
 def mascote(tamanho=54):
     """Corujinha azul desenhada em SVG, mascote do app."""
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <ellipse cx="50" cy="56" rx="38" ry="40" fill="#1cb0f6"/>
-    <ellipse cx="50" cy="70" rx="24" ry="24" fill="#b8e7ff"/>
+    <ellipse cx="50" cy="56" rx="38" ry="40" fill="#0ea5e9"/>
+    <ellipse cx="50" cy="70" rx="24" ry="24" fill="#e0f2fe"/>
     <circle cx="35" cy="44" r="13" fill="#ffffff"/>
     <circle cx="65" cy="44" r="13" fill="#ffffff"/>
-    <circle cx="36" cy="46" r="6" fill="#1f2a37"/>
-    <circle cx="64" cy="46" r="6" fill="#1f2a37"/>
+    <circle cx="36" cy="46" r="6" fill="#0f172a"/>
+    <circle cx="64" cy="46" r="6" fill="#0f172a"/>
     <circle cx="38" cy="44" r="2" fill="#ffffff"/>
     <circle cx="66" cy="44" r="2" fill="#ffffff"/>
     <path d="M42 58h16l-8 9z" fill="#ff9600"/>
-    <path d="M20 30c6-8 14-12 22-12M80 30c-6-8-14-12-22-12" stroke="#1899d6"
+    <path d="M20 30c6-8 14-12 22-12M80 30c-6-8-14-12-22-12" stroke="#0284c7"
           stroke-width="6" fill="none" stroke-linecap="round"/>
     </svg>"""
     try:
@@ -176,9 +175,8 @@ class Ponte(QObject):
 
 
 class Toast(QWidget):
-    def __init__(self, titulo, detalhe, ao_clicar, ao_adiar=None):
+    def __init__(self, titulo, detalhe, ao_clicar, ao_adiar=None, ao_concluir=None):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
-        self.setAttribute(Qt.WA_TranslucentBackground)
         self._ao_clicar = ao_clicar
         frame = QFrame(self)
         frame.setObjectName("container")
@@ -200,6 +198,12 @@ class Toast(QWidget):
         textos.addWidget(t)
         textos.addWidget(d)
         layout.addLayout(textos, 1)
+        if ao_concluir:
+            btn_ok = QPushButton("Concluir")
+            btn_ok.setObjectName("primario")
+            btn_ok.setIcon(icone("check", "#ffffff"))
+            btn_ok.clicked.connect(lambda: (self.close(), ao_concluir()))
+            layout.addWidget(btn_ok)
         if ao_adiar:
             btn = QPushButton("Adiar 10 min")
             btn.setIcon(icone("snooze"))
@@ -221,7 +225,6 @@ class Toast(QWidget):
 class App(QWidget):
     def __init__(self):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
         self.config = core.carregar_config()
         self.dados = core.carregar_dados()
         self.filtro = "hoje"
@@ -278,14 +281,14 @@ class App(QWidget):
         topo.addWidget(self.lbl_xp)
         btn_config = QPushButton()
         btn_config.setObjectName("icone")
-        btn_config.setIcon(icone("settings", "#6b7a8d"))
+        btn_config.setIcon(icone("settings", "#64748b"))
         btn_config.setToolTip("Configurações")
         btn_config.setCursor(Qt.PointingHandCursor)
         btn_config.clicked.connect(self.abrir_configuracoes)
         topo.addWidget(btn_config)
         btn_fechar = QPushButton()
         btn_fechar.setObjectName("icone")
-        btn_fechar.setIcon(icone("x", "#6b7a8d"))
+        btn_fechar.setIcon(icone("x", "#64748b"))
         btn_fechar.setToolTip("Minimizar para a bandeja")
         btn_fechar.setCursor(Qt.PointingHandCursor)
         btn_fechar.clicked.connect(self.minimizar_bandeja)
@@ -510,7 +513,7 @@ class App(QWidget):
             btn_check.setIcon(icone("check", "#58cc02", 20))
             btn_check.setEnabled(False)
         else:
-            btn_check.setIcon(icone("check", "#c9deee", 20))
+            btn_check.setIcon(icone("check", "#bae6fd", 20))
             btn_check.clicked.connect(lambda _c=False, t=tarefa: self._concluir(t))
         layout.addWidget(btn_check)
         textos = QVBoxLayout()
@@ -539,14 +542,14 @@ class App(QWidget):
         if not tarefa.get("feita"):
             btn_adiar = QPushButton()
             btn_adiar.setObjectName("icone")
-            btn_adiar.setIcon(icone("snooze", "#6b7a8d"))
+            btn_adiar.setIcon(icone("snooze", "#64748b"))
             btn_adiar.setToolTip("Adiar 10 minutos")
             btn_adiar.setCursor(Qt.PointingHandCursor)
             btn_adiar.clicked.connect(lambda _c=False, t=tarefa: self._adiar(t))
             layout.addWidget(btn_adiar)
         btn_excluir = QPushButton()
         btn_excluir.setObjectName("icone")
-        btn_excluir.setIcon(icone("trash", "#c3cedb"))
+        btn_excluir.setIcon(icone("trash", "#94a3b8"))
         btn_excluir.setToolTip("Excluir")
         btn_excluir.setCursor(Qt.PointingHandCursor)
         btn_excluir.clicked.connect(lambda _c=False, t=tarefa: self._excluir(t))
@@ -554,25 +557,54 @@ class App(QWidget):
         return cartao
 
     # ---------- lembretes ----------
+    def _tocar_som(self):
+        if not self.config.get("lembrete_som", True):
+            return
+        try:
+            import winsound
+            winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+        except Exception:
+            QApplication.beep()
+
+    def _disparar_lembrete(self, tarefa, detalhe="Chegou a hora. Toque para abrir o LembraAí."):
+        tarefa["lembrete_enviado"] = datetime.now().isoformat(timespec="seconds")
+        core.salvar_dados(self.dados)
+        self._tocar_som()
+        QApplication.alert(self, 0)
+        self.toast = Toast(
+            tarefa["titulo"], detalhe, self.mostrar_da_bandeja,
+            ao_adiar=lambda t=tarefa: self._adiar(t),
+            ao_concluir=lambda t=tarefa: self._concluir(t))
+        self.toast.show()
+        self.toast.raise_()
+        self.toast.activateWindow()
+        if getattr(self, "bandeja", None) is not None:
+            self.bandeja.showMessage("LembraAí", tarefa["titulo"],
+                                     QSystemTrayIcon.Information, 10000)
+
     def _verificar_lembretes(self):
         agora = datetime.now()
+        antes = int(self.config.get("lembrete_antes_min", 0) or 0)
+        repetir = int(self.config.get("lembrete_repetir_min", 5) or 0)
         for tarefa in self.dados["tarefas"]:
             if tarefa.get("feita") or not tarefa.get("vencimento"):
                 continue
             vencimento = datetime.fromisoformat(tarefa["vencimento"])
-            if vencimento <= agora and tarefa.get("lembrete_enviado") != tarefa["vencimento"]:
-                tarefa["lembrete_enviado"] = tarefa["vencimento"]
-                core.salvar_dados(self.dados)
-                self.toast = Toast(
-                    tarefa["titulo"],
-                    "Chegou a hora. Toque para abrir o LembraAí.",
-                    self.mostrar_da_bandeja,
-                    ao_adiar=lambda t=tarefa: self._adiar(t))
-                self.toast.show()
-                if getattr(self, "bandeja", None) is not None:
-                    self.bandeja.showMessage("LembraAí", tarefa["titulo"],
-                                             QSystemTrayIcon.Information, 8000)
-                break
+            disparo = vencimento - timedelta(minutes=antes)
+            if agora < disparo:
+                continue
+            ultimo = tarefa.get("lembrete_enviado", "")
+            if ultimo:
+                try:
+                    if repetir <= 0 or datetime.fromisoformat(ultimo) + timedelta(minutes=repetir) > agora:
+                        continue
+                except ValueError:
+                    pass
+            detalhe = (f"Faltam {antes} min. Toque para abrir o LembraAí."
+                       if antes and agora < vencimento
+                       else "Chegou a hora. Toque para abrir o LembraAí.")
+            self._disparar_lembrete(tarefa, detalhe)
+            break
 
     # ---------- bandeja ----------
     def _iniciar_bandeja(self):
@@ -616,8 +648,8 @@ class App(QWidget):
     def abrir_configuracoes(self):
         dlg = QDialog(self, Qt.Dialog | Qt.WindowStaysOnTopHint)
         dlg.setWindowTitle("Configurações — LembraAí")
-        dlg.resize(520, 380)
-        dlg.setStyleSheet(ESTILO + "QDialog{background:#f0f9ff;}")
+        dlg.resize(540, 620)
+        dlg.setStyleSheet(ESTILO + "QDialog{background:#f8fafc;}")
         lay = QVBoxLayout(dlg)
         lay.setContentsMargins(22, 18, 22, 18)
         lay.setSpacing(10)
@@ -641,6 +673,30 @@ class App(QWidget):
         campo_modelo.addItems(["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1"])
         campo_modelo.setCurrentText(self.config.get("openai_model", "gpt-4o-mini"))
         lay.addWidget(campo_modelo)
+        lay.addWidget(QLabel("Lembrete no dispositivo"))
+        linha_antes = QHBoxLayout()
+        linha_antes.addWidget(QLabel("Avisar antes (min)"))
+        campo_antes = QComboBox()
+        campo_antes.addItems(["0", "5", "10", "15", "30", "60"])
+        campo_antes.setCurrentText(str(self.config.get("lembrete_antes_min", 0)))
+        linha_antes.addWidget(campo_antes, 1)
+        lay.addLayout(linha_antes)
+        linha_repetir = QHBoxLayout()
+        linha_repetir.addWidget(QLabel("Repetir a cada (min, 0 = não repetir)"))
+        campo_repetir = QComboBox()
+        campo_repetir.addItems(["0", "5", "10", "15", "30"])
+        campo_repetir.setCurrentText(str(self.config.get("lembrete_repetir_min", 5)))
+        linha_repetir.addWidget(campo_repetir, 1)
+        lay.addLayout(linha_repetir)
+        chk_som = QCheckBox("Tocar som ao lembrar")
+        chk_som.setChecked(bool(self.config.get("lembrete_som", True)))
+        lay.addWidget(chk_som)
+        btn_teste = QPushButton("Testar lembrete agora")
+        btn_teste.setIcon(icone("bell"))
+        btn_teste.clicked.connect(lambda: self._disparar_lembrete(
+            {"titulo": "Teste de lembrete", "lembrete_enviado": ""},
+            "Se você viu e ouviu isto, o lembrete está ativo neste dispositivo."))
+        lay.addWidget(btn_teste)
         chk = QCheckBox("Usar IA ao adicionar com o botão IA")
         chk.setChecked(bool(self.config.get("usar_ia", True)))
         lay.addWidget(chk)
@@ -654,6 +710,9 @@ class App(QWidget):
             self.config["openai_api_key"] = campo_chave.text().strip()
             self.config["openai_model"] = campo_modelo.currentText().strip() or "gpt-4o-mini"
             self.config["usar_ia"] = chk.isChecked()
+            self.config["lembrete_antes_min"] = int(campo_antes.currentText())
+            self.config["lembrete_repetir_min"] = int(campo_repetir.currentText())
+            self.config["lembrete_som"] = chk_som.isChecked()
             try:
                 core.salvar_config(self.config)
                 self.status.setText("Configurações salvas.")

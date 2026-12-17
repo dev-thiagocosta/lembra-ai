@@ -1,5 +1,5 @@
 #define AppNome "LembraAi"
-#define AppVersao "1.0.0"
+#define AppVersao "1.1.0"
 
 [Setup]
 AppId={{8F2C1A44-7B31-4E5D-9A20-LEMBRAAI1000}
